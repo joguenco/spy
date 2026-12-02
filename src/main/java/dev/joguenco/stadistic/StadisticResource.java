@@ -1,0 +1,152 @@
+package dev.joguenco.stadistic;
+
+import dev.joguenco.stadistic.dto.DetailRequest;
+import dev.joguenco.stadistic.dto.StadisticRequest;
+import dev.joguenco.stadistic.model.Detail;
+import dev.joguenco.stadistic.model.Stadistic;
+import io.quarkus.hibernate.orm.rest.data.panache.PanacheEntityResource;
+import io.quarkus.panache.common.Page;
+import io.quarkus.panache.common.Sort;
+import io.quarkus.panache.common.Sort.Direction;
+import io.quarkus.rest.data.panache.MethodProperties;
+import jakarta.transaction.Transactional;
+import jakarta.validation.Valid;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DefaultValue;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+import java.net.URI;
+import java.util.List;
+import org.hibernate.Hibernate;
+
+public interface StadisticResource extends PanacheEntityResource<Stadistic, Long> {
+
+    /*
+     * Disable all REST Data Panache generated endpoints.
+     * Only the custom methods declared below are exposed.
+     */
+
+    /** Replaces the generated list and the previous unbounded findAll. */
+    @MethodProperties(exposed = false)
+    default List<Stadistic> list(Page page, Sort sort) {
+        Page requestedPage = page != null ? page : Page.of(0, 20);
+        if (sort == null || sort.getColumns().isEmpty()) {
+            return Stadistic.findAll().page(requestedPage).list();
+        }
+        return Stadistic.findAll(sort).page(requestedPage).list();
+    }
+
+    @GET
+    @Produces(MediaType.APPLICATION_JSON)
+    default List<Stadistic> list(
+            @QueryParam("page") @DefaultValue("0") int page,
+            @QueryParam("size") @DefaultValue("20") int size,
+            @QueryParam("sort") List<String> sort) {
+        int requestedPage = Math.max(page, 0);
+        int requestedSize = Math.min(Math.max(size, 1), 100);
+        return list(Page.of(requestedPage, requestedSize), toSort(sort));
+    }
+
+    @MethodProperties(exposed = false)
+    long count();
+
+    @MethodProperties(exposed = false)
+    Stadistic get(Long id);
+
+    @MethodProperties(exposed = false)
+    Stadistic add(Stadistic stadistic);
+
+    @MethodProperties(exposed = false)
+    Stadistic update(Long id, Stadistic stadistic);
+
+    @MethodProperties(exposed = false)
+    boolean delete(Long id);
+
+    @POST
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    @Transactional
+    default Response add(@Valid StadisticRequest request) {
+        List<Stadistic> existing =
+                Stadistic.findByApplicationAndUserId(request.application(), request.userId());
+        boolean created = existing.isEmpty();
+        Stadistic stadistic = created ? new Stadistic() : existing.get(0);
+
+        if (created) {
+            stadistic.userId = request.userId();
+            stadistic.userName = request.userName();
+            stadistic.application = request.application();
+        }
+
+        addDetails(stadistic, request.details());
+        Hibernate.initialize(stadistic.details);
+
+        if (created) {
+            stadistic.persist();
+            return Response.created(URI.create("/stadistic/" + stadistic.id))
+                    .entity(stadistic)
+                    .build();
+        }
+
+        return Response.ok(stadistic).build();
+    }
+
+    private static void addDetails(Stadistic stadistic, List<DetailRequest> details) {
+        if (details == null) {
+            return;
+        }
+
+        for (DetailRequest detailRequest : details) {
+            Detail detail = new Detail();
+            detail.date = detailRequest.date();
+            detail.statusCode = detailRequest.statusCode();
+            detail.userAgent = detailRequest.userAgent();
+            detail.ip = detailRequest.ip();
+            detail.value = detailRequest.value();
+            detail.stadistic = stadistic;
+            stadistic.details.add(detail);
+        }
+    }
+
+    @GET
+    @Path("/user/{userId}")
+    @Produces(MediaType.APPLICATION_JSON)
+    default List<Stadistic> findByUserId(@PathParam("userId") String userId) {
+        return Stadistic.findByUserId(userId);
+    }
+
+    @GET
+    @Path("/application/{application}/user/{userId}")
+    @Produces(MediaType.APPLICATION_JSON)
+    default List<Stadistic> findByApplicationAndUserId(
+            @PathParam("application") String application, @PathParam("userId") String userId) {
+        return Stadistic.findByApplicationAndUserId(application, userId);
+    }
+
+    private static Sort toSort(List<String> sort) {
+        Sort result = Sort.empty();
+        if (sort == null) {
+            return result;
+        }
+        for (String value : sort) {
+            for (String field : value.split(",")) {
+                String trimmed = field.trim();
+                if (trimmed.isEmpty()) {
+                    continue;
+                }
+                boolean descending = trimmed.startsWith("-");
+                String property = descending ? trimmed.substring(1) : trimmed;
+                result =
+                        result.and(
+                                property, descending ? Direction.Descending : Direction.Ascending);
+            }
+        }
+        return result;
+    }
+}

@@ -1,0 +1,18 @@
+services:
+  spy:
+    build:
+      context: .
+      dockerfile: src/main/docker/Dockerfile.jvm
+    restart: unless-stopped
+    image: spy_quarkus
+    container_name: spy
+    network_mode: bridge
+    ports:
+      - "8080:8080"
+    environment:
+      DB_SPY_HOST: 'host.docker.internal'
+      DB_SPY_NAME: 'spy'
+      DB_SPY_USERNAME: 'spy'
+      DB_SPY_PASSWORD: 's'
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
