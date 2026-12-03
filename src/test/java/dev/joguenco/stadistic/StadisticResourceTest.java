@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Test;
 @QuarkusTest
 class StadisticResourceTest {
 
+    private static final String API_KEY = "test-api-key";
     private static final String RESOURCE_USER_PREFIX = "resource-test-";
     private static final String PAGING_USER_PREFIX = "paging-test-";
 
@@ -50,14 +51,16 @@ class StadisticResourceTest {
 
         create(userId, "app-one", "Resource Test", "test");
 
-        given().when()
+        given().header("X-API-KEY", API_KEY)
+                .when()
                 .get("/stadistic?size=1&sort=-id")
                 .then()
                 .statusCode(200)
                 .body("size()", is(1))
                 .body("[0].userId", is(userId));
 
-        given().when()
+        given().header("X-API-KEY", API_KEY)
+                .when()
                 .get("/stadistic/user/{userId}", userId)
                 .then()
                 .statusCode(200)
@@ -66,14 +69,16 @@ class StadisticResourceTest {
                 .body("[0].details.size()", is(1))
                 .body("[0].details[0].value", is("test"));
 
-        given().when()
+        given().header("X-API-KEY", API_KEY)
+                .when()
                 .get("/stadistic/application/{application}/user/{userId}", "app-one", userId)
                 .then()
                 .statusCode(200)
                 .body("size()", is(1))
                 .body("[0].userId", is(userId));
 
-        given().when()
+        given().header("X-API-KEY", API_KEY)
+                .when()
                 .get("/stadistic/application/{application}/user/{userId}", "other-app", userId)
                 .then()
                 .statusCode(200)
@@ -88,7 +93,8 @@ class StadisticResourceTest {
 
         assertEquals(createdId, existingId);
 
-        given().when()
+        given().header("X-API-KEY", API_KEY)
+                .when()
                 .get("/stadistic/user/{userId}", userId)
                 .then()
                 .statusCode(200)
@@ -105,13 +111,19 @@ class StadisticResourceTest {
         create(prefix + "-b", "app-b", "B", null);
         create(prefix + "-c", "app-c", "C", null);
 
-        given().when().get("/stadistic?page=0&size=2").then().statusCode(200).body("size()", is(2));
+        given().header("X-API-KEY", API_KEY)
+                .when()
+                .get("/stadistic?page=0&size=2")
+                .then()
+                .statusCode(200)
+                .body("size()", is(2));
 
         List<String> userIds = new ArrayList<>();
         int page = 0;
         while (true) {
             List<Map<String, Object>> batch =
-                    given().when()
+                    given().header("X-API-KEY", API_KEY)
+                            .when()
                             .get("/stadistic?page={page}&size=100&sort=-userId", page)
                             .then()
                             .statusCode(200)
@@ -152,7 +164,8 @@ class StadisticResourceTest {
                         """
                                 .formatted(detailValue);
 
-        return given().contentType(APPLICATION_JSON)
+        return given().header("X-API-KEY", API_KEY)
+                .contentType(APPLICATION_JSON)
                 .body(
                         """
                         {"userId":"%s","userName":"%s","application":"%s"%s}

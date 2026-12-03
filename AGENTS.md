@@ -26,8 +26,10 @@ Quarkus REST service for per-user/per-application statistics ("spy"). Single Gra
 - Incoming `create` payloads use the `dto.StadisticRequest`/`dto.DetailRequest` records (no IDs); `create` maps them to entities and relies on the cascade to persist `details`. `POST /stadistic` is an upsert per `(userId, application)`: if the row exists, its `details` are appended and the existing row is returned with `200`; otherwise a new row is created and returned with `201`.
 - `Stadistic` (PanacheEntity) owns `details` via `@OneToMany(cascade = ALL, orphanRemoval = true)`; `Detail` holds the back-reference, which is `@JsonIgnore`d to avoid serialization cycles and uses `@OnDelete(action = CASCADE)` so the generated FK has `ON DELETE CASCADE`. Unique constraint on `(user_id, application)`.
 - Panache style is public fields with no getters/setters and a generated `Long id`; keep that pattern for new entities.
-- `GreetingResource` (`/hello`) is stock Quarkus scaffolding, not part of the domain.
+- `PingResource` (`/ping`) returns `{"message":"pong"}` and is intentionally unauthenticated.
+- `ApiKeyFilter` (`dev.joguenco.security.ApiKeyFilter`) is a JAX-RS `@Provider` request filter that enforces `X-API-KEY` on all resources except `/ping`. The expected key is configured with `app.api-key` / `API_KEY`; when the configured key is blank, protected endpoints return `401 Unauthorized`.
 - `quarkus-smallrye-openapi` serves the spec at `/q/openapi` and Swagger UI at `/q/swagger-ui`; generated Panache endpoints are included. Swagger UI is forced on in packaged mode via `quarkus.swagger-ui.always-include=true`.
+- `OpenApiConfig` (`@ApplicationPath("/")` + `@OpenAPIDefinition` + `@SecurityScheme`) declares the `X-API-KEY` apiKey scheme and applies it globally, which makes Swagger UI show the **Authorize** button. `PublicPingOpenApiFilter` clears that requirement for `GET /ping`.
 
 ## Gotchas
 
