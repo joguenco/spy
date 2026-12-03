@@ -67,7 +67,8 @@ class StadisticResourceTest {
                 .body("size()", is(1))
                 .body("[0].application", is("app-one"))
                 .body("[0].details.size()", is(1))
-                .body("[0].details[0].value", is("test"));
+                .body("[0].details[0].value", is("test"))
+                .body("[0].details[0].date", notNullValue());
 
         given().header("X-API-KEY", API_KEY)
                 .when()
@@ -160,7 +161,7 @@ class StadisticResourceTest {
                 detailValue == null
                         ? ""
                         : """
-                        ,"details":[{"date":"2026-12-02T10:00:00Z","statusCode":200,"userAgent":"JUnit","ip":"127.0.0.1","value":"%s"}]
+                        ,"details":[{"statusCode":200,"userAgent":"JUnit","ip":"127.0.0.1","value":"%s"}]
                         """
                                 .formatted(detailValue);
 

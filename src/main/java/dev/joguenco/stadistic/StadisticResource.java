@@ -104,7 +104,6 @@ public interface StadisticResource extends PanacheEntityResource<Stadistic, Long
 
         for (DetailRequest detailRequest : details) {
             Detail detail = new Detail();
-            detail.date = detailRequest.date();
             detail.statusCode = detailRequest.statusCode();
             detail.userAgent = detailRequest.userAgent();
             detail.ip = detailRequest.ip();

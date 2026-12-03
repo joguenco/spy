@@ -33,7 +33,7 @@ public class ApiKeyFilter implements ContainerRequestFilter {
             Log.warn("Unauthorized access attempt to path: " + path);
             requestContext.abortWith(
                     Response.status(Response.Status.UNAUTHORIZED)
-                            .entity("{\"error\":\"Missing or invalid token\"}")
+                            .entity("{\"message\":\"Missing or invalid token\"}")
                             .type("application/json")
                             .build());
         }

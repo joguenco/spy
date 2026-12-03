@@ -11,7 +11,7 @@ import org.hibernate.annotations.OnDeleteAction;
 @Entity
 public class Detail extends PanacheEntity {
 
-    @NotNull(message = "Date cannot be null") public Date date;
+    @NotNull(message = "Date cannot be null") public Date date = new Date();
 
     @Column(name = "status_code")
     @NotNull(message = "Status code cannot be null") public Long statusCode;
