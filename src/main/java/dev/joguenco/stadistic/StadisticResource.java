@@ -85,10 +85,16 @@ public interface StadisticResource extends PanacheEntityResource<Stadistic, Long
         }
 
         addDetails(stadistic, request.details());
-        Hibernate.initialize(stadistic.details);
 
         if (created) {
             stadistic.persist();
+        }
+
+        Hibernate.initialize(stadistic.details);
+        // Force the INSERT/UPDATE now so PersistenceExceptionMapper can handle database errors.
+        stadistic.flush();
+
+        if (created) {
             return Response.created(URI.create("/stadistic/" + stadistic.id))
                     .entity(stadistic)
                     .build();

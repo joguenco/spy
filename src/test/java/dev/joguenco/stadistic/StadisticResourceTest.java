@@ -106,6 +106,48 @@ class StadisticResourceTest {
     }
 
     @Test
+    void shouldRejectNonNumericStatusCode() {
+        String userId = RESOURCE_USER_PREFIX + UUID.randomUUID();
+
+        given().header("X-API-KEY", API_KEY)
+                .contentType(APPLICATION_JSON)
+                .body(
+                        """
+                        {"userId":"%s","userName":"Invalid","application":"app-one",
+                         "details":[{"statusCode":"not-a-number"}]}
+                        """
+                                .formatted(userId))
+                .when()
+                .post("/stadistic")
+                .then()
+                .statusCode(400)
+                .contentType(APPLICATION_JSON)
+                .body("error", is("invalid_status_code"))
+                .body("message", is("Status code must be a number"));
+    }
+
+    @Test
+    void shouldReturnJsonErrorWhenDatabaseFails() {
+        String userId = RESOURCE_USER_PREFIX + UUID.randomUUID();
+        String tooLongValue = "x".repeat(4000);
+
+        given().header("X-API-KEY", API_KEY)
+                .contentType(APPLICATION_JSON)
+                .body(
+                        """
+                        {"userId":"%s","userName":"DB Error","application":"app-one",
+                         "details":[{"statusCode":200,"value":"%s"}]}
+                        """
+                                .formatted(userId, tooLongValue))
+                .when()
+                .post("/stadistic")
+                .then()
+                .statusCode(500)
+                .contentType(APPLICATION_JSON)
+                .body("error", is("Error to save stadistic"));
+    }
+
+    @Test
     void shouldPaginateAndSortList() {
         String prefix = PAGING_USER_PREFIX + UUID.randomUUID();
         create(prefix + "-a", "app-a", "A", null);
