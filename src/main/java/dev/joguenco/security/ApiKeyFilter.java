@@ -1,5 +1,6 @@
 package dev.joguenco.security;
 
+import io.quarkus.logging.Log;
 import jakarta.annotation.Priority;
 import jakarta.ws.rs.Priorities;
 import jakarta.ws.rs.container.ContainerRequestContext;
@@ -29,6 +30,7 @@ public class ApiKeyFilter implements ContainerRequestFilter {
                 || apiKey.isBlank()
                 || providedKey == null
                 || !apiKey.equals(providedKey)) {
+            Log.warn("Unauthorized access attempt to path: " + path);
             requestContext.abortWith(
                     Response.status(Response.Status.UNAUTHORIZED)
                             .entity("{\"error\":\"Missing or invalid token\"}")

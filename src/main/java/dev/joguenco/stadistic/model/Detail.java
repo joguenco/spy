@@ -20,6 +20,8 @@ public class Detail extends PanacheEntity {
     public String userAgent;
 
     public String ip;
+
+    @Column(length = 3600)
     public String value;
 
     @JsonIgnore
