@@ -2,7 +2,7 @@ services:
   spy:
     build:
       context: .
-      dockerfile: src/main/docker/Dockerfile.jvm
+      dockerfile: src/main/docker/Dockerfile
     restart: unless-stopped
     image: spy_quarkus
     container_name: spy
