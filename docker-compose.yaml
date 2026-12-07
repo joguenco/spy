@@ -10,6 +10,7 @@ services:
     ports:
       - "8080:8080"
     environment:
+      TZ: 'Etc/GMT+5'
       DB_SPY_HOST: 'host.docker.internal'
       DB_SPY_NAME: ${DB_SPY_NAME}
       DB_SPY_USERNAME: ${DB_SPY_USERNAME}
