@@ -39,6 +39,10 @@ Run the application in a docker container using:
 ```shell
 docker compose up -d
 ```
+or
+```shell
+docker compose up -d --build
+```
 Stop the application using:
 ```shell
 docker compose down

@@ -11,9 +11,9 @@ services:
       - "8080:8080"
     environment:
       DB_SPY_HOST: 'host.docker.internal'
-      DB_SPY_NAME: 'spy'
-      DB_SPY_USERNAME: 'spy'
-      DB_SPY_PASSWORD: 's'
-      API_KEY: 'my-secret-token'
+      DB_SPY_NAME: ${DB_SPY_NAME}
+      DB_SPY_USERNAME: ${DB_SPY_USERNAME}
+      DB_SPY_PASSWORD: ${DB_SPY_PASSWORD}
+      DB_SPY_API_KEY: ${DB_SPY_API_KEY}
     extra_hosts:
       - 'host.docker.internal:host-gateway'

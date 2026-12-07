@@ -91,6 +91,13 @@ COPY --chown=185 build/quarkus-app/*.jar /deployments/
 COPY --chown=185 build/quarkus-app/app/ /deployments/app/
 COPY --chown=185 build/quarkus-app/quarkus/ /deployments/quarkus/
 
+# The base image runs as user 185, which cannot create directories in /deployments
+USER root
+# Create the log directory (quarkus.log.file.path=log/spy.log) and make it writable by the runtime user
+RUN mkdir -p /deployments/log && chown 185:185 /deployments/log
+
+# Run from /deployments so the relative log path resolves to /deployments/log/spy.log
+WORKDIR /deployments
 EXPOSE 8080
 USER 185
 ENV JAVA_OPTS_APPEND="-Dquarkus.http.host=0.0.0.0 -Djava.util.logging.manager=org.jboss.logmanager.LogManager"
