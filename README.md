@@ -38,11 +38,6 @@ Swagger UI is available at <http://localhost:8080/q/swagger-ui> and the OpenAPI 
 
 All endpoints except `GET /ping` require the `X-API-KEY` header. Configure the expected token with the `API_KEY` environment variable (or the `app.api-key` property). When the configured key is blank, protected endpoints return `401 Unauthorized`.
 
-```shell script
-API_KEY=my-secret-token gradle quarkusDev
-curl -H 'X-API-KEY: my-secret-token' http://localhost:8080/stadistic
-```
-
 In Swagger UI, click **Authorize**, enter the key in the `X-API-KEY` field, and Swagger UI will send it with every request. The OpenAPI document declares the scheme, marks all operations as protected, and leaves `GET /ping` public.
 
 ## Packaging and running the application
