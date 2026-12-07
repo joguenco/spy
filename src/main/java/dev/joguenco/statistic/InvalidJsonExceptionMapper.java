@@ -1,4 +1,4 @@
-package dev.joguenco.stadistic;
+package dev.joguenco.statistic;
 
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;

@@ -1,4 +1,4 @@
-package dev.joguenco.stadistic;
+package dev.joguenco.statistic;
 
 import static io.restassured.RestAssured.given;
 import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
@@ -7,8 +7,8 @@ import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.CoreMatchers.notNullValue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import dev.joguenco.stadistic.model.Detail;
-import dev.joguenco.stadistic.model.Stadistic;
+import dev.joguenco.statistic.model.Detail;
+import dev.joguenco.statistic.model.Statistic;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
 import java.util.ArrayList;
@@ -33,12 +33,12 @@ class StadisticResourceTest {
                             """
                             id in (
                                 select d.id from Detail d
-                                where d.stadistic.userId like ?1 or d.stadistic.userId like ?2
+                                where d.statistic.userId like ?1 or d.statistic.userId like ?2
                             )
                             """,
                             RESOURCE_USER_PREFIX + "%",
                             PAGING_USER_PREFIX + "%");
-                    Stadistic.delete(
+                    Statistic.delete(
                             "userId like ?1 or userId like ?2",
                             RESOURCE_USER_PREFIX + "%",
                             PAGING_USER_PREFIX + "%");
@@ -53,7 +53,7 @@ class StadisticResourceTest {
 
         given().header("X-API-KEY", API_KEY)
                 .when()
-                .get("/stadistic?size=1&sort=-id")
+                .get("/statistic?size=1&sort=-id")
                 .then()
                 .statusCode(200)
                 .body("size()", is(1))
@@ -61,7 +61,7 @@ class StadisticResourceTest {
 
         given().header("X-API-KEY", API_KEY)
                 .when()
-                .get("/stadistic/user/{userId}", userId)
+                .get("/statistic/user/{userId}", userId)
                 .then()
                 .statusCode(200)
                 .body("size()", is(1))
@@ -72,7 +72,7 @@ class StadisticResourceTest {
 
         given().header("X-API-KEY", API_KEY)
                 .when()
-                .get("/stadistic/application/{application}/user/{userId}", "app-one", userId)
+                .get("/statistic/application/{application}/user/{userId}", "app-one", userId)
                 .then()
                 .statusCode(200)
                 .body("size()", is(1))
@@ -80,7 +80,7 @@ class StadisticResourceTest {
 
         given().header("X-API-KEY", API_KEY)
                 .when()
-                .get("/stadistic/application/{application}/user/{userId}", "other-app", userId)
+                .get("/statistic/application/{application}/user/{userId}", "other-app", userId)
                 .then()
                 .statusCode(200)
                 .body("size()", is(0));
@@ -96,7 +96,7 @@ class StadisticResourceTest {
 
         given().header("X-API-KEY", API_KEY)
                 .when()
-                .get("/stadistic/user/{userId}", userId)
+                .get("/statistic/user/{userId}", userId)
                 .then()
                 .statusCode(200)
                 .body("size()", is(1))
@@ -118,7 +118,7 @@ class StadisticResourceTest {
                         """
                                 .formatted(userId))
                 .when()
-                .post("/stadistic")
+                .post("/statistic")
                 .then()
                 .statusCode(400)
                 .contentType(APPLICATION_JSON)
@@ -140,11 +140,11 @@ class StadisticResourceTest {
                         """
                                 .formatted(userId, tooLongValue))
                 .when()
-                .post("/stadistic")
+                .post("/statistic")
                 .then()
                 .statusCode(500)
                 .contentType(APPLICATION_JSON)
-                .body("error", is("Error to save stadistic"));
+                .body("error", is("Error to save statistic"));
     }
 
     @Test
@@ -156,7 +156,7 @@ class StadisticResourceTest {
 
         given().header("X-API-KEY", API_KEY)
                 .when()
-                .get("/stadistic?page=0&size=2")
+                .get("/statistic?page=0&size=2")
                 .then()
                 .statusCode(200)
                 .body("size()", is(2));
@@ -167,7 +167,7 @@ class StadisticResourceTest {
             List<Map<String, Object>> batch =
                     given().header("X-API-KEY", API_KEY)
                             .when()
-                            .get("/stadistic?page={page}&size=100&sort=-userId", page)
+                            .get("/statistic?page={page}&size=100&sort=-userId", page)
                             .then()
                             .statusCode(200)
                             .extract()
@@ -215,7 +215,7 @@ class StadisticResourceTest {
                         """
                                 .formatted(userId, userName, application, details))
                 .when()
-                .post("/stadistic")
+                .post("/statistic")
                 .then()
                 .statusCode(expectedStatus)
                 .body("id", notNullValue())

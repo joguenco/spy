@@ -1,4 +1,4 @@
-package dev.joguenco.stadistic;
+package dev.joguenco.statistic;
 
 import io.quarkus.logging.Log;
 import jakarta.persistence.PersistenceException;
@@ -15,7 +15,7 @@ public class PersistenceExceptionMapper implements ExceptionMapper<PersistenceEx
     public Response toResponse(PersistenceException exception) {
         Log.error(exception.getMessage(), exception);
         return Response.serverError()
-                .entity(Map.of("error", "Error to save stadistic"))
+                .entity(Map.of("error", "Error to save statistic"))
                 .type(MediaType.APPLICATION_JSON)
                 .build();
     }

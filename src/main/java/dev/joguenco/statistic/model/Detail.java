@@ -1,4 +1,4 @@
-package dev.joguenco.stadistic.model;
+package dev.joguenco.statistic.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.quarkus.hibernate.orm.panache.PanacheEntity;
@@ -27,6 +27,6 @@ public class Detail extends PanacheEntity {
     @JsonIgnore
     @OnDelete(action = OnDeleteAction.CASCADE)
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "stadistic_id")
-    public Stadistic stadistic;
+    @JoinColumn(name = "statistic_id")
+    public Statistic statistic;
 }

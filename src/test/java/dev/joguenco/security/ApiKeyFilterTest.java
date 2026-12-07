@@ -13,17 +13,17 @@ class ApiKeyFilterTest {
 
     @Test
     void shouldRejectProtectedRequestWithoutKey() {
-        given().when().get("/stadistic").then().statusCode(401);
+        given().when().get("/statistic").then().statusCode(401);
     }
 
     @Test
     void shouldRejectProtectedRequestWithWrongKey() {
-        given().header("X-API-KEY", "wrong-key").when().get("/stadistic").then().statusCode(401);
+        given().header("X-API-KEY", "wrong-key").when().get("/statistic").then().statusCode(401);
     }
 
     @Test
     void shouldAllowProtectedRequestWithValidKey() {
-        given().header("X-API-KEY", "test-api-key").when().get("/stadistic").then().statusCode(200);
+        given().header("X-API-KEY", "test-api-key").when().get("/statistic").then().statusCode(200);
     }
 
     @Test

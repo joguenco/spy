@@ -1,4 +1,4 @@
-package dev.joguenco.stadistic.model;
+package dev.joguenco.statistic.model;
 
 import io.quarkus.hibernate.orm.panache.PanacheEntity;
 import jakarta.persistence.CascadeType;
@@ -15,9 +15,9 @@ import java.util.List;
 @Table(
         uniqueConstraints =
                 @UniqueConstraint(
-                        name = "uk_stadistic_user_application",
+                        name = "uk_statistic_user_application",
                         columnNames = {"user_id", "application"}))
-public class Stadistic extends PanacheEntity {
+public class Statistic extends PanacheEntity {
     @Column(name = "user_id")
     @NotBlank(message = "User ID cannot be blank") public String userId;
 
@@ -25,14 +25,14 @@ public class Stadistic extends PanacheEntity {
 
     @NotBlank(message = "Application cannot be blank") public String application;
 
-    @OneToMany(mappedBy = "stadistic", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "statistic", cascade = CascadeType.ALL, orphanRemoval = true)
     public List<Detail> details = new ArrayList<>();
 
-    public static List<Stadistic> findByUserId(String userId) {
+    public static List<Statistic> findByUserId(String userId) {
         return find("userId", userId).list();
     }
 
-    public static List<Stadistic> findByApplicationAndUserId(String application, String userId) {
+    public static List<Statistic> findByApplicationAndUserId(String application, String userId) {
         return find("application = ?1 and userId = ?2", application, userId).list();
     }
 }

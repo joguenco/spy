@@ -1,4 +1,4 @@
-package dev.joguenco.stadistic.dto;
+package dev.joguenco.statistic.dto;
 
 import jakarta.validation.constraints.NotNull;
 

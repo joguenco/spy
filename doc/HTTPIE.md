@@ -10,9 +10,9 @@ http http://localhost:8080/ping
 http GET http://localhost:8080/version \
         X-API-KEY:api_I6OEGnt10XZYWKM7
 ```
-## Stadisctic
+## Statistic
 ```sh
-http POST :8080/stadistic \
+http POST :8080/statistic \
         X-API-KEY:api_I6OEGnt10XZYWKM7 \
         userId=123 \
         userName="Jorge Luis" \

@@ -1,9 +1,9 @@
-package dev.joguenco.stadistic;
+package dev.joguenco.statistic;
 
-import dev.joguenco.stadistic.dto.DetailRequest;
-import dev.joguenco.stadistic.dto.StadisticRequest;
-import dev.joguenco.stadistic.model.Detail;
-import dev.joguenco.stadistic.model.Stadistic;
+import dev.joguenco.statistic.dto.DetailRequest;
+import dev.joguenco.statistic.dto.StatisticRequest;
+import dev.joguenco.statistic.model.Detail;
+import dev.joguenco.statistic.model.Statistic;
 import io.quarkus.hibernate.orm.rest.data.panache.PanacheEntityResource;
 import io.quarkus.panache.common.Page;
 import io.quarkus.panache.common.Sort;
@@ -25,7 +25,7 @@ import java.net.URI;
 import java.util.List;
 import org.hibernate.Hibernate;
 
-public interface StadisticResource extends PanacheEntityResource<Stadistic, Long> {
+public interface StatisticResource extends PanacheEntityResource<Statistic, Long> {
 
     /*
      * Disable all REST Data Panache generated endpoints.
@@ -34,17 +34,17 @@ public interface StadisticResource extends PanacheEntityResource<Stadistic, Long
 
     /** Replaces the generated list and the previous unbounded findAll. */
     @MethodProperties(exposed = false)
-    default List<Stadistic> list(Page page, Sort sort) {
+    default List<Statistic> list(Page page, Sort sort) {
         Page requestedPage = page != null ? page : Page.of(0, 20);
         if (sort == null || sort.getColumns().isEmpty()) {
-            return Stadistic.findAll().page(requestedPage).list();
+            return Statistic.findAll().page(requestedPage).list();
         }
-        return Stadistic.findAll(sort).page(requestedPage).list();
+        return Statistic.findAll(sort).page(requestedPage).list();
     }
 
     @GET
     @Produces(MediaType.APPLICATION_JSON)
-    default List<Stadistic> list(
+    default List<Statistic> list(
             @QueryParam("page") @DefaultValue("0") int page,
             @QueryParam("size") @DefaultValue("20") int size,
             @QueryParam("sort") List<String> sort) {
@@ -57,13 +57,13 @@ public interface StadisticResource extends PanacheEntityResource<Stadistic, Long
     long count();
 
     @MethodProperties(exposed = false)
-    Stadistic get(Long id);
+    Statistic get(Long id);
 
     @MethodProperties(exposed = false)
-    Stadistic add(Stadistic stadistic);
+    Statistic add(Statistic stadistictistic);
 
     @MethodProperties(exposed = false)
-    Stadistic update(Long id, Stadistic stadistic);
+    Statistic update(Long id, Statistic statistic);
 
     @MethodProperties(exposed = false)
     boolean delete(Long id);
@@ -72,38 +72,38 @@ public interface StadisticResource extends PanacheEntityResource<Stadistic, Long
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
     @Transactional
-    default Response add(@Valid StadisticRequest request) {
-        List<Stadistic> existing =
-                Stadistic.findByApplicationAndUserId(request.application(), request.userId());
+    default Response add(@Valid StatisticRequest request) {
+        List<Statistic> existing =
+                Statistic.findByApplicationAndUserId(request.application(), request.userId());
         boolean created = existing.isEmpty();
-        Stadistic stadistic = created ? new Stadistic() : existing.get(0);
+        Statistic statistic = created ? new Statistic() : existing.get(0);
 
         if (created) {
-            stadistic.userId = request.userId();
-            stadistic.userName = request.userName();
-            stadistic.application = request.application();
+            statistic.userId = request.userId();
+            statistic.userName = request.userName();
+            statistic.application = request.application();
         }
 
-        addDetails(stadistic, request.details());
+        addDetails(statistic, request.details());
 
         if (created) {
-            stadistic.persist();
+            statistic.persist();
         }
 
-        Hibernate.initialize(stadistic.details);
+        Hibernate.initialize(statistic.details);
         // Force the INSERT/UPDATE now so PersistenceExceptionMapper can handle database errors.
-        stadistic.flush();
+        statistic.flush();
 
         if (created) {
-            return Response.created(URI.create("/stadistic/" + stadistic.id))
-                    .entity(stadistic)
+            return Response.created(URI.create("/statistic/" + statistic.id))
+                    .entity(statistic)
                     .build();
         }
 
-        return Response.ok(stadistic).build();
+        return Response.ok(statistic).build();
     }
 
-    private static void addDetails(Stadistic stadistic, List<DetailRequest> details) {
+    private static void addDetails(Statistic statistic, List<DetailRequest> details) {
         if (details == null) {
             return;
         }
@@ -114,24 +114,24 @@ public interface StadisticResource extends PanacheEntityResource<Stadistic, Long
             detail.userAgent = detailRequest.userAgent();
             detail.ip = detailRequest.ip();
             detail.value = detailRequest.value();
-            detail.stadistic = stadistic;
-            stadistic.details.add(detail);
+            detail.statistic = statistic;
+            statistic.details.add(detail);
         }
     }
 
     @GET
     @Path("/user/{userId}")
     @Produces(MediaType.APPLICATION_JSON)
-    default List<Stadistic> findByUserId(@PathParam("userId") String userId) {
-        return Stadistic.findByUserId(userId);
+    default List<Statistic> findByUserId(@PathParam("userId") String userId) {
+        return Statistic.findByUserId(userId);
     }
 
     @GET
     @Path("/application/{application}/user/{userId}")
     @Produces(MediaType.APPLICATION_JSON)
-    default List<Stadistic> findByApplicationAndUserId(
+    default List<Statistic> findByApplicationAndUserId(
             @PathParam("application") String application, @PathParam("userId") String userId) {
-        return Stadistic.findByApplicationAndUserId(application, userId);
+        return Statistic.findByApplicationAndUserId(application, userId);
     }
 
     private static Sort toSort(List<String> sort) {

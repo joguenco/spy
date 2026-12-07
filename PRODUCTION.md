@@ -25,7 +25,7 @@ host    replication     all             ::1/128                 scram-sha-256
 - /var/lib/postgres/data/postgresql.conf
 
 ```
-listen_addresses = 'localhost,172.17.0.1'
+listen_addresses = '*'
 ```
 
 ## Create database

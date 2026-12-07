@@ -30,7 +30,7 @@ dependencies {
 }
 
 group = "dev.joguenco"
-version = "0.9.2"
+version = "0.9.9"
 
 java {
     sourceCompatibility = JavaVersion.VERSION_25
