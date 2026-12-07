@@ -11,7 +11,7 @@ import org.eclipse.microprofile.openapi.annotations.security.SecurityScheme;
 
 @ApplicationPath("/")
 @OpenAPIDefinition(
-        info = @Info(title = "Spy API", version = "0.9.0"),
+        info = @Info(title = "Spy API", version = "0.9.9"),
         security = @SecurityRequirement(name = "X-API-KEY"))
 @SecurityScheme(
         securitySchemeName = "X-API-KEY",

@@ -28,7 +28,7 @@ Quarkus REST service for per-user/per-application statistics ("spy"). Single Gra
 - Panache style is public fields with no getters/setters and a generated `Long id`; keep that pattern for new entities.
 - `PingResource` (`/ping`) returns `{"message":"pong"}` and is intentionally unauthenticated.
 - `ApiKeyFilter` (`dev.joguenco.security.ApiKeyFilter`) is a JAX-RS `@Provider` request filter that enforces `X-API-KEY` on all resources except `/ping`. The expected key is configured with `app.api-key` / `API_KEY`; when the configured key is blank, protected endpoints return `401 Unauthorized`.
-- `quarkus-smallrye-openapi` serves the spec at `/q/openapi` and Swagger UI at `/q/swagger-ui`; generated Panache endpoints are included. Swagger UI is forced on in packaged mode via `quarkus.swagger-ui.always-include=true`.
+- `quarkus-smallrye-openapi` serves the spec at `/q/openapi` and Swagger UI at `/q/swagger-ui`; generated Panache endpoints are included. Swagger UI is disabled in production mode (`%prod.quarkus.swagger-ui.always-include=false`) and remains available in dev/test.
 - `OpenApiConfig` (`@ApplicationPath("/")` + `@OpenAPIDefinition` + `@SecurityScheme`) declares the `X-API-KEY` apiKey scheme and applies it globally, which makes Swagger UI show the **Authorize** button. `PublicPingOpenApiFilter` clears that requirement for `GET /ping`.
 
 ## Gotchas

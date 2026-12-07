@@ -1,5 +1,6 @@
 package dev.joguenco.version;
 
+import io.quarkus.arc.profile.UnlessBuildProfile;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import jakarta.ws.rs.GET;
@@ -7,6 +8,7 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
+@UnlessBuildProfile("prod")
 @Path("/version")
 public class VersionResource {
 

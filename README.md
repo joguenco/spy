@@ -32,7 +32,7 @@ gradle quarkusDev
 
 ## API documentation
 
-Swagger UI is available at <http://localhost:8080/q/swagger-ui> and the OpenAPI document at <http://localhost:8080/q/openapi>. Swagger UI is also served in packaged mode (see `quarkus.swagger-ui.always-include` in `src/main/resources/application.properties`).
+Swagger UI is available at <http://localhost:8080/q/swagger-ui> and the OpenAPI document at <http://localhost:8080/q/openapi>. Swagger UI is disabled in production mode (see `%prod.quarkus.swagger-ui.always-include` in `src/main/resources/application.properties`).
 
 ## Authentication
 

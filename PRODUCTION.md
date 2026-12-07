@@ -9,7 +9,7 @@
 
 # "local" is for Unix domain socket connections only
 local   all             postgres                                peer
-local   all             spy                                   trust
+local   all             spy                                     trust
 # IPv4 local connections:
 host    all             all             172.17.0.1/16           scram-sha-256
 host    all             all             127.0.0.1/32            scram-sha-256

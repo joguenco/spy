@@ -8,7 +8,7 @@ services:
     container_name: spy
     network_mode: bridge
     ports:
-      - "8080:8080"
+      - "8081:8080"
     environment:
       TZ: 'Etc/GMT+5'
       DB_SPY_HOST: 'host.docker.internal'
